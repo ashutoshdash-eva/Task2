@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { and } from 'three/tsl';
 
 const scene = new THREE.Scene();
 // scene.background = new THREE.Color('#00ff40')
@@ -16,6 +17,8 @@ camera.position.set(5,5,5);
 
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(window.innerWidth,window.innerHeight);
+// renderer.shadowMap.enabled=true;
+// renderer.shadowMap.type=THREE.PCFShadowMap;
 document.body.appendChild(renderer.domElement);
 
 const materials = {
@@ -41,7 +44,10 @@ meshes[0].position.x = -2;
 meshes[1].position.x = 0;
 meshes[2].position.x = 2;
 
-meshes.forEach(mesh => scene.add(mesh));
+meshes.forEach(mesh => {
+    scene.add(mesh);
+    // mesh.castShadow = true;
+});
 
 document.getElementById("updateBtn1").addEventListener("click", () => {
     const value = document.getElementById('mesh1').value;
@@ -69,24 +75,47 @@ const plane = new THREE.Mesh(new THREE.PlaneGeometry(20,20), new THREE.MeshStand
     side: THREE.DoubleSide
 }))
 
+// plane.receiveShadow = true;
+
 scene.add(plane);
 plane.rotation.x = -Math.PI/2;
 plane.position.y = -3;
 
 const light1 = new THREE.DirectionalLight('#ffffff',3);
 light1.position.set(5,5,5);
+// light1.castShadow = true;
 
 scene.add(light1);
 
 const light2 = new THREE.DirectionalLight('#ffffff',3);
-light2.position.set(-5,5,-5);
+light2.position.set(7,5,-10);
+// light2.castShadow = true;
 
 scene.add(light2);
+
+document.getElementById("shadowToggle").addEventListener("change", (e) => {
+    const enabled = e.target.checked;
+    renderer.shadowMap.enabled = enabled;
+    light1.castShadow = enabled;
+    light2.castShadow = enabled;
+    meshes.forEach(mesh => {
+        mesh.castShadow = enabled;
+    });
+    plane.receiveShadow = enabled;
+})
 
 const animate = () => {
     requestAnimationFrame(animate);
     controls.update();
     renderer.render(scene,camera);
+    meshes.forEach(element => {
+        element.rotation.x += 0.01;
+        element.rotation.y += 0.01;
+        element.rotation.z += 0.01;
+
+    });
 }
 
 animate();
+
+console.log(renderer.shadowMap)
