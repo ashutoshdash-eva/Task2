@@ -1,4 +1,5 @@
-import * as THREE from 'three';
+// import * as THREE from 'three';
+import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { and } from 'three/tsl';
 
@@ -15,7 +16,8 @@ const aspect = window.innerWidth / window.innerHeight;
 const camera = new THREE.PerspectiveCamera(75, aspect, 0.01, 1000);
 camera.position.set(5,5,5);
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const renderer = new THREE.WebGPURenderer({antialias:true});
+await renderer.init();
 renderer.setSize(window.innerWidth,window.innerHeight);
 // renderer.shadowMap.enabled=true;
 // renderer.shadowMap.type=THREE.PCFShadowMap;
@@ -65,7 +67,7 @@ document.getElementById("updateBtn3").addEventListener("click", () => {
 });
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
+// controls.enableDamping = true;
 
 const grdHlp = new THREE.GridHelper(10,10);
 scene.add(grdHlp);
@@ -102,7 +104,32 @@ document.getElementById("shadowToggle").addEventListener("change", (e) => {
         mesh.castShadow = enabled;
     });
     plane.receiveShadow = enabled;
-})
+    // light1.shadow.mapSize.set(4096,4096);
+    // light2.shadow.mapSize.set(4096,4096);
+    if (enabled) {
+        light1.shadow.mapSize.set(2048,2048);
+        light1.shadow.radius = 4;
+        light1.shadow.blurSamples = 8;
+
+        light2.shadow.mapSize.set(2048,2048);
+        light2.shadow.radius = 4;
+        light2.shadow.blurSamples = 8;
+    }
+});
+
+const shadowTypes = {
+    basic: THREE.BasicShadowMap,
+    pcf: THREE.PCFShadowMap,
+    pcfsoft: THREE.PCFSoftShadowMap,
+    vsm: THREE.VSMShadowMap
+};
+
+document.getElementById("shadowType").addEventListener("change", (e) => {
+    const type = shadowTypes[e.target.value];
+    renderer.shadowMap.type = type;
+    renderer.shadowMap.needsUpdate = true;
+    console.log(e.target.value);
+});
 
 const animate = () => {
     requestAnimationFrame(animate);
@@ -112,7 +139,6 @@ const animate = () => {
         element.rotation.x += 0.01;
         element.rotation.y += 0.01;
         element.rotation.z += 0.01;
-
     });
 }
 
