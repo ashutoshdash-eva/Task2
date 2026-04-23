@@ -1,5 +1,5 @@
 // import * as THREE from 'three';
-import * as THREE from 'three/webgpu';
+import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { and } from 'three/tsl';
 
@@ -16,11 +16,14 @@ const aspect = window.innerWidth / window.innerHeight;
 const camera = new THREE.PerspectiveCamera(75, aspect, 0.01, 1000);
 camera.position.set(5,5,5);
 
-const renderer = new THREE.WebGPURenderer({antialias:true});
-await renderer.init();
+// const renderer = new THREE.WebGLRenderer({antialias:true});
+const renderer = new THREE.WebGLRenderer({antialias:true});
+
+// await renderer.init(); //forWebGPU
 renderer.setSize(window.innerWidth,window.innerHeight);
 // renderer.shadowMap.enabled=true;
 // renderer.shadowMap.type=THREE.PCFShadowMap;
+// renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 
 const materials = {
@@ -28,18 +31,18 @@ const materials = {
     lambert: new THREE.MeshLambertMaterial({ color: 'purple' }),
     normal: new THREE.MeshNormalMaterial(),
     phong: new THREE.MeshPhongMaterial({ color: '#1b27d8' }),
-    std: new THREE.MeshStandardMaterial({ color: '#b823ab', roughness: 0.5 }),
-    phy: new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: 0, roughness: 0, transmission: 1.0, thickness: 1.5, ior: 1.5}),
-    toon: new THREE.MeshToonMaterial({ color: 'purple' }),
+    std: new THREE.MeshStandardMaterial({ color: '#b823ab', roughness: 0.5, metalness: 1 }),
+    phy: new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: 0, roughness: 0,transmission: 1, thickness: 1.5, ior: 1.5}),
+    toon: new THREE.MeshToonMaterial({ color: '#7d2929'}),
     matcap: new THREE.MeshMatcapMaterial({ color: 'purple' }),
     depth: new THREE.MeshDepthMaterial(),
     shadow: new THREE.ShadowMaterial({ opacity: 0.5 })
 };
 
 const meshes = [
-    new THREE.Mesh(new THREE.BoxGeometry(), materials.basic),
-    new THREE.Mesh(new THREE.SphereGeometry(0.7,32,32), materials.basic),
-    new THREE.Mesh(new THREE.ConeGeometry(0.7,1.5,32), materials.basic)
+    new THREE.Mesh(new THREE.BoxGeometry(), materials.std),
+    new THREE.Mesh(new THREE.SphereGeometry(0.7,32,32), materials.normal),
+    new THREE.Mesh(new THREE.ConeGeometry(0.7,1.5,32), materials.toon)
 ];
 
 meshes[0].position.x = -2;
@@ -123,6 +126,7 @@ const shadowTypes = {
     pcfsoft: THREE.PCFSoftShadowMap,
     vsm: THREE.VSMShadowMap
 };
+// renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
 document.getElementById("shadowType").addEventListener("change", (e) => {
     const type = shadowTypes[e.target.value];
@@ -144,4 +148,7 @@ const animate = () => {
 
 animate();
 
-console.log(renderer.shadowMap)
+console.log(renderer.shadowMap);
+console.log(renderer);
+console.log(window);
+console.log(renderer.info);
